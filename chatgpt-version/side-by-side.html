@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>Side by side · ChatGPT version and concept</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bar:#0f1f3b;--fg:#fff;--bg:#e8ecf2}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{display:flex;flex-direction:column;background:var(--bg);font:14px "Inter",system-ui,sans-serif}
+.bar{background:var(--bar);color:var(--fg);display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;padding:8px 14px}
+.bar b{font-weight:600}.bar a{color:#f5b83d}
+.bar button{font:inherit;border:1px solid #5d6f92;background:transparent;color:#fff;border-radius:6px;padding:5px 11px;cursor:pointer}
+.bar button[aria-pressed=true]{background:#f5b83d;color:#0f1f3b;border-color:#f5b83d;font-weight:600}
+.panes{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;min-height:0}
+.pane{display:flex;flex-direction:column;min-height:0;background:#fff;border-radius:6px;overflow:hidden}
+.pane h2{margin:0;font-size:13px;padding:6px 10px;background:#dfe5ee;color:#0f1f3b;display:flex;justify-content:space-between}
+.pane h2 a{color:#1739a6;font-weight:400}
+iframe{flex:1;border:0;width:100%;min-height:0}
+@media (max-width:800px){.panes{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
+</style></head><body>
+<div class="bar"><b>Side by side</b><span>Page:</span>
+<span id="btns"></span>
+<span style="margin-left:auto">Tip: on a big screen, or open each side in its own window with ↗.</span></div>
+<div class="panes">
+<section class="pane"><h2><span>ChatGPT version (from the mockup images)</span><a id="la" target="_blank" rel="noopener">Open in new window ↗</a></h2><iframe id="fa" title="ChatGPT version"></iframe></section>
+<section class="pane"><h2><span>Current concept</span><a id="lb" target="_blank" rel="noopener">Open in new window ↗</a></h2><iframe id="fb" title="Current concept"></iframe></section>
+</div>
+<script>
+var P=[["Home (final)","index.html","../index.html"],["Home (approved)","index-approved.html","../index.html"],["Sexual & Physical Abuse","abuse.html","../abuse.html"],["Abuse in NY Schools","abuse-in-new-york-schools.html","../abuse-in-new-york-schools.html"],["Abuse in the Workplace","workplace-abuse.html","../workplace-abuse.html"]];
+var box=document.getElementById('btns');
+function go(i){var p=P[i];document.getElementById('fa').src=p[1];document.getElementById('fb').src=p[2];document.getElementById('la').href=p[1];document.getElementById('lb').href=p[2];
+ [].forEach.call(box.children,function(b,k){b.setAttribute('aria-pressed',k==i)});try{history.replaceState(null,'','#'+i)}catch(e){}}
+P.forEach(function(p,i){var b=document.createElement('button');b.type='button';b.textContent=p[0];b.onclick=function(){go(i)};box.appendChild(b);box.appendChild(document.createTextNode(' '))});
+go(Math.min(P.length-1,parseInt(location.hash.slice(1))||0));
+</script></body></html>
