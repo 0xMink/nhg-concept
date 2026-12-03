@@ -20,7 +20,7 @@
   if(document.querySelector('header.top.solid')) root.classList.add('solid-hdr');
   function pin(){ var on=window.innerWidth>=900 && window.scrollY>96 && (root.classList.contains('past-hero')||root.classList.contains('no-hero')); root.classList.toggle('pinned',on); }
   window.addEventListener('scroll',pin,{passive:true}); window.addEventListener('resize',pin); new MutationObserver(pin).observe(root,{attributes:true,attributeFilter:['class']});
-  var NAV={"en": [["Injury", "injury.html"], ["Employment", "employment.html"], ["Abuse", "abuse.html"], ["Results", "results.html"], ["Attorneys", "attorneys.html"], ["Contact", "contact.html"]], "es": [["Lesiones", "injury.html"], ["Empleo", "employment.html"], ["Abuso", "abuse.html"], ["Resultados", "results.html"], ["Abogados", "attorneys.html"], ["Contacto", "contact.html"]]};
+  var NAV={"en": [["Personal Injury", "injury.html"], ["Employment Law", "employment.html"], ["Sexual & Physical Abuse", "abuse.html"], ["Case Results", "results.html"], ["About the Firm", "about.html"], ["Our Team", "attorneys.html"], ["Contact", "contact.html"]], "es": [["Lesiones personales", "injury.html"], ["Derecho laboral", "employment.html"], ["Abuso sexual y físico", "abuse.html"], ["Resultados de casos", "results.html"], ["Sobre la firma", "about.html"], ["Nuestro equipo", "attorneys.html"], ["Contacto", "contact.html"]]};
   var ACT={en:["Call 516-228-5100","Text 516-362-2613"],es:["Llame al 516-228-5100","Texto al 516-362-2613"]};
   function show(l){
     ['page','desk','mob'].forEach(function(k){
@@ -38,8 +38,8 @@
       var a=sp[0].textContent.trim(), b=sp[1].textContent.trim();
       if((a==='EN'||a==='ES')&&(b==='EN'||b==='ES')){ sp.forEach(function(s){ var on=s.textContent.trim().toLowerCase()===l; s.classList.toggle('on', on); if(s.tagName==='BUTTON') s.setAttribute('aria-pressed', on?'true':'false'); }); }
     });
-    var L={en:{menu:'Menu',close:'Close',lang:'Language',skip:'Skip to content',tab:'Contact us','reach-eyebrow':'Free case review','reach-title':'Reach us the way you prefer','reach-lead':'Call, text, or send a message. Someone from this office replies, in English or Spanish.','reach-call':'Call','reach-text':'Text','reach-msg':'Send a message','reach-msg-sub':'We reply during business hours'},
-           es:{menu:'Menú',close:'Cerrar',lang:'Idioma',skip:'Ir al contenido',tab:'Contáctenos','reach-eyebrow':'Revisión gratis de su caso','reach-title':'Comuníquese como prefiera','reach-lead':'Llame, envíe un texto o un mensaje. Alguien de esta oficina le responde, en español o en inglés.','reach-call':'Llamar','reach-text':'Texto','reach-msg':'Enviar un mensaje','reach-msg-sub':'Respondemos en horario de oficina'}}[l];
+    var L={en:{menu:'Menu',close:'Close',lang:'Language',skip:'Skip to content',tab:'Contact us','reach-eyebrow':'Free case review','reach-title':'Reach us the way you prefer','reach-lead':'Call, text, email or send a message. Someone from this office replies, in English or Spanish.','reach-call':'Call','reach-text':'Text','reach-email':'Email','reach-email-sub':'Write to the office','reach-msg':'Send a message','reach-msg-sub':'We reply during business hours'},
+           es:{menu:'Menú',close:'Cerrar',lang:'Idioma',skip:'Ir al contenido',tab:'Contáctenos','reach-eyebrow':'Revisión gratis de su caso','reach-title':'Comuníquese como prefiera','reach-lead':'Llame, envíenos un mensaje de texto, un correo o un mensaje. Alguien de esta oficina le responde, en español o en inglés.','reach-call':'Llamar','reach-text':'Texto','reach-email':'Correo electrónico','reach-email-sub':'Escríbale a la oficina','reach-msg':'Enviar un mensaje','reach-msg-sub':'Respondemos en horario de oficina'}}[l];
     document.querySelectorAll('[data-l]').forEach(function(e){ if(L[e.getAttribute('data-l')]) e.textContent=L[e.getAttribute('data-l')]; });
     var rc=document.querySelector('#reach .close'); if(rc) rc.setAttribute('aria-label',L.close);
     var rm=document.querySelector('#reach .reach-msg'); if(rm){ var local=document.querySelector('#page-'+l+' #intake'+(l==='es'?'-es':'')); rm.href=local?('#intake'+(l==='es'?'-es':'')):('contact.html#intake'+(l==='es'?'-es':'')); }
@@ -61,7 +61,7 @@
   document.addEventListener('keydown',function(e){ var sh=openDialog(); if(e.key==='Escape' && sh) closeDlg(sh.id); });
   document.addEventListener('click',function(e){ var t=e.target.closest('.open-reach'); if(t){ e.preventDefault(); openDlg('reach',t); return; } var c=e.target.closest('#reach .close'); if(c){ closeDlg('reach'); return; } if(e.target.id==='reach'){ closeDlg('reach'); return; } var a=e.target.closest('#reach a[href^="#"]'); if(a){ closeDlg('reach'); } });
   // results: show the first 10 rows, the rest behind "Show all"
-  document.querySelectorAll('[id^=allrows]').forEach(function(a){ if(!document.querySelector('[id^=showall]')) return; a.querySelectorAll('.row').forEach(function(r,i){ if(i>=10) r.classList.add('hid'); }); });
+  document.querySelectorAll('[id^=allrows]').forEach(function(a){ if(!document.querySelector('[id^=showall]')) return; var n=a.hasAttribute('data-show')?+a.getAttribute('data-show'):10; a.querySelectorAll('.row').forEach(function(r,i){ if(i>=n) r.classList.add('hid'); }); });
   document.addEventListener('click',function(e){
     var pk=e.target.closest('.chips.pick button'); if(pk){ e.preventDefault(); var grp=pk.parentElement, single=grp.classList.contains('one');
       if(single){ grp.querySelectorAll('button').forEach(function(b){ var on=b===pk; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); }); }
