@@ -163,3 +163,11 @@ document.addEventListener('focusin',function(e){ var a=e.target; if(!a||!a.getBo
   var bottom=innerHeight; if(bar && getComputedStyle(bar).display!=='none' && !bar.contains(a)) bottom=bar.getBoundingClientRect().top;
   var top=hd? hd.getBoundingClientRect().bottom : 0; if(hd && hd.contains(a)) top=0;
   if(r.bottom>bottom-8 && r.top<innerHeight) window.scrollBy({top:r.bottom-bottom+24,behavior:'instant'}); else if(r.top<top+8) window.scrollBy({top:r.top-top-24,behavior:'instant'}); });
+
+/* "What may qualify": open on desktop; on phones each kind of case folds, and a card link opens its row */
+(function(){ var mq=window.matchMedia('(max-width:640px)');
+  function set(){ [].forEach.call(document.querySelectorAll('details.qrow'),function(d){ if(mq.matches){ if(location.hash!=='#'+d.id) d.removeAttribute('open'); } else d.setAttribute('open',''); }); }
+  set(); if(mq.addEventListener) mq.addEventListener('change',set);
+  document.addEventListener('click',function(e){ var s=e.target.closest&&e.target.closest('details.qrow>summary'); if(s&&!mq.matches) e.preventDefault();
+    var a=e.target.closest&&e.target.closest('a[href^="#q-"]'); if(a){ var t=document.getElementById(a.getAttribute('href').slice(1)); if(t) t.setAttribute('open',''); } });
+})();
