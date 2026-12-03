@@ -171,3 +171,8 @@ document.addEventListener('focusin',function(e){ var a=e.target; if(!a||!a.getBo
   document.addEventListener('click',function(e){ var s=e.target.closest&&e.target.closest('details.qrow>summary'); if(s&&!mq.matches) e.preventDefault();
     var a=e.target.closest&&e.target.closest('a[href^="#q-"]'); if(a){ var t=document.getElementById(a.getAttribute('href').slice(1)); if(t) t.setAttribute('open',''); } });
 })();
+
+/* alert bar: closing it hides it on this device only */
+(function(){ var k='nhg-alert-2026-05'; try{ if(localStorage.getItem(k)) document.documentElement.classList.add('noalert'); }catch(e){}
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.alertx'); if(!b) return; document.documentElement.classList.add('noalert'); try{ localStorage.setItem(k,'1'); }catch(e){} });
+})();
