@@ -186,3 +186,9 @@ document.addEventListener('focusin',function(e){ var a=e.target; if(!a||!a.getBo
     var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) show(st.indexOf(e.target)); }); },{rootMargin:'-45% 0px -45% 0px'});
     st.forEach(function(s){ io.observe(s); }); });
 })();
+
+/* prevailing wage: which schedule applies (no figures) */
+document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.pwf .pwopts button'); if(!b) return; var f=b.closest('.pwf');
+  [].forEach.call(b.parentNode.querySelectorAll('button'),function(x){ x.setAttribute('aria-pressed', x===b?'true':'false'); });
+  var w=f.querySelector('[data-q="where"][aria-pressed="true"]'), k=f.querySelector('[data-q="kind"][aria-pressed="true"]');
+  [].forEach.call(f.querySelectorAll('[data-r]'),function(r){ r.hidden=!(w&&k&&r.getAttribute('data-r')===w.getAttribute('data-v')+'-'+k.getAttribute('data-v')); }); });
