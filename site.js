@@ -180,8 +180,8 @@ document.addEventListener('focusin',function(e){ var a=e.target; if(!a||!a.getBo
 /* case story: the figure follows the stage on screen; it counts only when motion is allowed */
 (function(){ var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   [].forEach.call(document.querySelectorAll('.rec-tl'),function(tl){ var n=tl.querySelector('.rn'), l=tl.querySelector('.rl'), bar=tl.querySelector('.rbar i'), st=[].slice.call(tl.querySelectorAll('.stg')); if(!n||!window.IntersectionObserver) return;
-    function show(i){ var s=st[i], t=s.querySelector('.sn').textContent, lab=s.querySelector('.sl').textContent; l.textContent=lab; if(bar) bar.style.width=((i+1)/st.length*100)+'%';
-      var m=t.match(/^([+]?\$)([\d,]+)$/); if(!m||reduce){ n.textContent=t; return; }
+    function show(i){ var s=st[i], t=s.querySelector('.sn').textContent, lab=s.querySelector('.sl').textContent; st.forEach(function(x,j){ x.classList.toggle('on', j===i); }); if(bar) bar.style.width=((i+1)/st.length*100)+'%'; var fig=tl.querySelector('.rec-fig'); if(!reduce){ fig.classList.add('swap'); setTimeout(function(){ l.textContent=lab; fig.classList.remove('swap'); },180); } else { l.textContent=lab; }
+      var m=t.match(/^([+]?\$)([\d,]+)$/); if(!m||reduce){ setTimeout(function(){ n.textContent=t; }, reduce?0:180); return; }
       var end=parseInt(m[2].replace(/,/g,''),10), t0=null; function step(ts){ if(!t0) t0=ts; var p=Math.min(1,(ts-t0)/700), v=Math.round(end*(1-Math.pow(1-p,3))); n.textContent=m[1]+v.toLocaleString('en-US'); if(p<1) requestAnimationFrame(step); } requestAnimationFrame(step); }
     var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) show(st.indexOf(e.target)); }); },{rootMargin:'-45% 0px -45% 0px'});
     st.forEach(function(s){ io.observe(s); }); });
