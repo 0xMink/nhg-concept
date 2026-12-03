@@ -69,7 +69,7 @@
       return; }
     var fp=e.target.closest('.formpill button'); if(fp){ e.preventDefault(); fp.parentElement.querySelectorAll('button').forEach(function(b){ var on=b===fp; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); b.style.background=on?'var(--ink)':'transparent'; b.style.color=on?'var(--paper)':'var(--ink)'; }); return; }
     var s=e.target.closest('.pill button, .pill span');
-    if(s){ var t=s.textContent.trim(); if(t==='EN'||t==='ES'){ e.preventDefault(); setLang(t.toLowerCase()); } return; }
+    if(s){ var t=s.textContent.trim(); if(t==='EN'||t==='ES'){ e.preventDefault(); var nl=t.toLowerCase(), de=document.documentElement, pl=de.getAttribute('data-page-lang'), al=de.getAttribute('data-alt'); if(pl&&al){ if(nl!==pl){ try{localStorage.setItem('nhg-lang',nl)}catch(_){} location.href=al; } } else setLang(nl); } return; }
     if(e.target.closest('.menu-btn')){ e.preventDefault(); openSheet(e.target.closest('.menu-btn')); return; }
     if(e.target.closest('#sheet .close')){ e.preventDefault(); closeSheet(); return; }
     if(e.target.closest('[id^=showall]')){ e.preventDefault(); var w=e.target.closest('[lang]')||document; w.querySelectorAll('[id^=allrows] .row').forEach(function(r){r.classList.remove('hid')}); e.target.closest('[id^=showall]').style.display='none'; return; }
@@ -84,10 +84,12 @@
   });
   var stored=null; try{stored=localStorage.getItem('nhg-lang')}catch(e){}
   var q=new URLSearchParams(location.search).get('lang');
-  setLang(q==='es'||q==='en'?q:(stored||'en'));
-  if(!stored && !q && /^es/i.test(navigator.language||'')){
+  var PL=root.getAttribute('data-page-lang'), ALT=root.getAttribute('data-alt');
+  if(PL){ if(!q && stored==='es' && PL==='en' && ALT){ location.replace(ALT); } setLang(PL); try{ if(stored) localStorage.setItem('nhg-lang',stored); else localStorage.removeItem('nhg-lang'); }catch(e){} }
+  else setLang(q==='es'||q==='en'?q:(stored||'en'));
+  if(!stored && !q && PL!=='es' && /^es/i.test(navigator.language||'')){
     var bar=document.getElementById('esbar'); if(bar){ bar.style.display='flex';
-      document.getElementById('esyes').onclick=function(ev){ev.preventDefault(); setLang('es'); bar.style.display='none';};
+      document.getElementById('esyes').onclick=function(ev){ev.preventDefault(); try{localStorage.setItem('nhg-lang','es')}catch(e){} if(ALT){ location.href=ALT; return; } setLang('es'); bar.style.display='none';};
       document.getElementById('esno').onclick=function(){ bar.style.display='none'; try{localStorage.setItem('nhg-lang','en')}catch(e){} }; }
   }
   // mobile sticky bar: hidden while the hero's own buttons are on screen.
