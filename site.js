@@ -15,6 +15,8 @@
   try{ var wq=location.search.match(/[?&]name=(full|lockup)/); if(wq) sessionStorage.setItem('nhg-name',wq[1]); if(sessionStorage.getItem('nhg-name')==='full') document.documentElement.classList.add('fullname'); }catch(e){}
   // ?palette=gold previews the navy-and-gold colours side by side with the current ones; remembered for the tab
   try{ var pq=location.search.match(/[?&]palette=(gold|current)/); if(pq) sessionStorage.setItem('nhg-palette',pq[1]); if(sessionStorage.getItem('nhg-palette')==='gold') document.documentElement.classList.add('gold'); }catch(e){}
+  // ?look=v2 previews the refined look (look_v2.py) beside the approved one; ?look=current returns. Remembered for the tab.
+  try{ var lq=location.search.match(/[?&]look=(v2|current)/); if(lq) sessionStorage.setItem('nhg-look',lq[1]); if(sessionStorage.getItem('nhg-look')==='v2') document.documentElement.classList.add('v2'); }catch(e){}
   // ?notes=1 shows every review note and slot; ?notes=0 returns to the clean view. Remembered for the tab.
   try{ var nq=location.search.match(/[?&]notes=([01])/); if(nq) sessionStorage.setItem('nhg-notes',nq[1]); if(sessionStorage.getItem('nhg-notes')==='1') root.classList.remove('viewing'); }catch(e){}
   if(document.querySelector('header.top.solid')) root.classList.add('solid-hdr');
