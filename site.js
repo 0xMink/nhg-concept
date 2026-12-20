@@ -176,7 +176,7 @@ document.addEventListener('focusin',function(e){ var a=e.target; if(!a||!a.getBo
 
 /* alert bar: closing it hides it on this device only */
 (function(){ var k='nhg-alert-2026-05'; try{ if(localStorage.getItem(k)) document.documentElement.classList.add('noalert'); }catch(e){}
-  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.alertx'); if(!b) return; document.documentElement.classList.add('noalert'); try{ localStorage.setItem(k,'1'); }catch(e){} });
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.alertx'); if(!b) return; var kb=(document.activeElement===b); document.documentElement.classList.add('noalert'); try{ localStorage.setItem(k,'1'); }catch(e){} if(kb){ var t=document.querySelector('header.top .wordmark'); if(t) t.focus(); } });
 })();
 
 /* case story: the figure follows the stage on screen; it counts only when motion is allowed */
