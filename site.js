@@ -17,6 +17,33 @@
   try{ var pq=location.search.match(/[?&]palette=(gold|current)/); if(pq) sessionStorage.setItem('nhg-palette',pq[1]); if(sessionStorage.getItem('nhg-palette')==='gold') document.documentElement.classList.add('gold'); }catch(e){}
   // The refined look (look_v2.py) is the default; ?look=current shows the earlier approved look, ?look=v2 returns. Remembered for the tab.
   try{ var lq=location.search.match(/[?&]look=(v2|current)/); if(lq) sessionStorage.setItem('nhg-look',lq[1]); if(sessionStorage.getItem('nhg-look')==='current') document.documentElement.classList.remove('v2'); else document.documentElement.classList.add('v2'); }catch(e){}
+  // Know Your Rights search (homepage). Loads kyr-search.json on first use; nothing typed is stored or sent anywhere.
+  (function(){
+    var box=document.querySelector('.kyrsearch'); if(!box) return;
+    var q=box.querySelector('.kyrq'), res=box.querySelector('.kyrres'), none=box.querySelector('.kyrnone'), st=box.querySelector('.kyrstatus');
+    var es=document.documentElement.lang==='es', data=null, loading=false;
+    function norm(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9$ ]+/g,' '); }
+    function load(cb){ if(data){cb();return;} if(loading) return; loading=true;
+      fetch('kyr-search.json').then(function(r){return r.json();}).then(function(d){
+        data=d.map(function(g){ return {g:g, t:norm(g.t), all:norm([g.t,g.d,g.q.join(' '),g.k,g.p].join(' '))}; }); cb(); }).catch(function(){ loading=false; }); }
+    function run(){
+      var words=norm(q.value).split(' ').filter(function(w){return w.length>1;});
+      if(!words.length){ res.hidden=true; none.hidden=true; st.textContent=''; return; }
+      load(function(){
+        var hits=data.map(function(x){ var s=0; for(var i=0;i<words.length;i++){ var w=words[i];
+            if(x.all.indexOf(w)<0) return null; s+= x.t.indexOf(w)>=0 ? 3 : 1; } return {x:x,s:s}; })
+          .filter(Boolean).sort(function(a,b){return b.s-a.s;}).slice(0,8);
+        res.innerHTML='';
+        hits.forEach(function(h){ var a=document.createElement('a'); a.href=h.x.g.u;
+          var n=document.createElement('span'); n.className='n'; n.textContent=h.x.g.t;
+          var p=document.createElement('span'); p.className='pr'; p.textContent=h.x.g.p; n.appendChild(p); a.appendChild(n); res.appendChild(a); });
+        res.hidden=!hits.length; none.hidden=!!hits.length;
+        st.textContent = hits.length ? (es ? hits.length+(hits.length===1?' guía encontrada':' guías encontradas') : hits.length+(hits.length===1?' guide found':' guides found')) : (es ? 'Ninguna guía encontrada' : 'No guides found');
+      });
+    }
+    var tm; q.addEventListener('input', function(){ clearTimeout(tm); tm=setTimeout(run,120); });
+    q.addEventListener('focus', function(){ load(function(){}); }, {once:true});
+  })();
   // ?notes=1 shows every review note and slot; ?notes=0 returns to the clean view. Remembered for the tab.
   try{ var nq=location.search.match(/[?&]notes=([01])/); if(nq) sessionStorage.setItem('nhg-notes',nq[1]); if(sessionStorage.getItem('nhg-notes')==='1') root.classList.remove('viewing'); }catch(e){}
   if(document.querySelector('header.top.solid')) root.classList.add('solid-hdr');
