@@ -174,6 +174,30 @@
   fit(); window.addEventListener('resize',fit);
 })();
 
+/* educational questions: the answer stays on this page; nothing is scored, saved or sent */
+document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.eqb button'); if(!b) return;
+  [].forEach.call(b.parentNode.querySelectorAll('button'),function(x){ x.setAttribute('aria-pressed', x===b?'true':'false'); }); });
+/* working notes (.slot) are hidden unless ?notes=1 (off with ?notes=0) */
+(function(){ try{ var q=location.search; if(/[?&]notes=1/.test(q)) sessionStorage.setItem('nhg-notes','1'); if(/[?&]notes=0/.test(q)) sessionStorage.removeItem('nhg-notes'); if(sessionStorage.getItem('nhg-notes')==='1') document.documentElement.classList.add('notes'); }catch(e){} })();
+/* review mode for the firm (?review=1, off with ?review=0): yellow = wording not from the firm's copy deck; orange = a change or proposal, tap for the note */
+(function(){ var q=location.search, on;
+  try{ if(/[?&]review=1/.test(q)) sessionStorage.setItem('nhg-review','1'); if(/[?&]review=0/.test(q)) sessionStorage.removeItem('nhg-review'); on=sessionStorage.getItem('nhg-review')==='1'; }catch(e){ on=/[?&]review=1/.test(q); }
+  if(!on) return; document.documentElement.classList.add('review');
+  function run(){ var es=document.documentElement.getAttribute('data-lang')==='es';
+    [].forEach.call(document.querySelectorAll('main'),function(root){
+      var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){ if(!/\S/.test(n.nodeValue)) return 2;
+        var p=n.parentNode; if(p.closest('[data-c],script,style,svg,.slot,.sticky,[aria-hidden="true"],mark.nd,.rvbar')) return 2; if(!p.closest('#page-en,#page-es')) return 2; return 1; }});
+      var list=[], n; while((n=w.nextNode())) list.push(n);
+      list.forEach(function(t){ var m=document.createElement('mark'); m.className='nd'; t.parentNode.insertBefore(m,t); m.appendChild(t); }); });
+    var bar=document.createElement('div'); bar.className='rvbar'; bar.setAttribute('role','note');
+    bar.innerHTML=es? '<b>Modo de revisión.</b> Texto normal: su redacción aprobada. <span class="k1">Amarillo</span>: aún no viene de su documento de textos. <span class="k2">Naranja</span>: un cambio o una propuesta que necesita su visto bueno (tóquelo para ver la nota).<a href="?review=0">Salir</a>'
+      : '<b>Review mode.</b> Plain text: your approved wording. <span class="k1">Yellow</span>: not yet from your copy deck. <span class="k2">Orange</span>: a change or proposal that needs your OK (tap it for the note).<a href="?review=0">Turn off</a>';
+    document.body.appendChild(bar);
+    var tip=null; document.addEventListener('click',function(e){ var x=e.target.closest&&e.target.closest('html.review [data-x]'); if(tip){tip.remove();tip=null;} if(!x) return;
+      e.preventDefault(); tip=document.createElement('div'); tip.className='rvnote'; tip.textContent=x.getAttribute('data-x'); document.body.appendChild(tip);
+      var r=x.getBoundingClientRect(); tip.style.left=Math.max(8,Math.min(r.left,innerWidth-370))+'px'; tip.style.top=Math.min(r.bottom+8,innerHeight-tip.offsetHeight-80)+'px'; },true); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',run); else run(); })();
+
 /* "Could I have a case?" checklists: educational only; answers stay on this page, nothing is saved or sent */
 (function(){
   function update(ck){
