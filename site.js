@@ -177,8 +177,6 @@
 /* educational questions: the answer stays on this page; nothing is scored, saved or sent */
 document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.eqb button'); if(!b) return;
   [].forEach.call(b.parentNode.querySelectorAll('button'),function(x){ x.setAttribute('aria-pressed', x===b?'true':'false'); }); });
-/* working notes (.slot) are hidden unless ?notes=1 (off with ?notes=0) */
-(function(){ try{ var q=location.search; if(/[?&]notes=1/.test(q)) sessionStorage.setItem('nhg-notes','1'); if(/[?&]notes=0/.test(q)) sessionStorage.removeItem('nhg-notes'); if(sessionStorage.getItem('nhg-notes')==='1') document.documentElement.classList.add('notes'); }catch(e){} })();
 /* review mode for the firm (?review=1, off with ?review=0): yellow = wording not from the firm's copy deck; orange = a change or proposal, tap for the note */
 (function(){ var q=location.search, on;
   try{ if(/[?&]review=1/.test(q)) sessionStorage.setItem('nhg-review','1'); if(/[?&]review=0/.test(q)) sessionStorage.removeItem('nhg-review'); on=sessionStorage.getItem('nhg-review')==='1'; }catch(e){ on=/[?&]review=1/.test(q); }
