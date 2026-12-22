@@ -17,7 +17,7 @@
   try{ var pq=location.search.match(/[?&]palette=(gold|current)/); if(pq) sessionStorage.setItem('nhg-palette',pq[1]); if(sessionStorage.getItem('nhg-palette')==='gold') document.documentElement.classList.add('gold'); }catch(e){}
   // The refined look (look_v2.py) is the default; ?look=current shows the earlier approved look, ?look=v2 returns. Remembered for the tab.
   try{ var lq=location.search.match(/[?&]look=(v2|current)/); if(lq) sessionStorage.setItem('nhg-look',lq[1]); if(sessionStorage.getItem('nhg-look')==='current') document.documentElement.classList.remove('v2'); else document.documentElement.classList.add('v2'); }catch(e){}
-  // Know Your Rights search (homepage). Loads kyr-search.json on first use; nothing typed is stored or sent anywhere.
+    // Know Your Rights search (homepage). Loads kyr-search.json on first use; nothing typed is stored or sent anywhere.
   (function(){
     var box=document.querySelector('.kyrsearch'); if(!box) return;
     var q=box.querySelector('.kyrq'), res=box.querySelector('.kyrres'), none=box.querySelector('.kyrnone'), st=box.querySelector('.kyrstatus');
@@ -26,13 +26,35 @@
     function load(cb){ if(data){cb();return;} if(loading) return; loading=true;
       fetch('kyr-search.json').then(function(r){return r.json();}).then(function(d){
         data=d.map(function(g){ return {g:g, t:norm(g.t), all:norm([g.t,g.d,g.q.join(' '),g.k,g.p].join(' '))}; }); cb(); }).catch(function(){ loading=false; }); }
+    var STOP=' a an the i im me my mine we our you your he she it they them was were is are am be been being have has had do does did didnt dont doesnt not no to of at in on by for from with and or but if what who how when why can could should would will that this there here as about after before because so get got just still yo mi mis me nos el la los las un una unos unas de del al en con por para que y o pero se le les lo su sus es son fue era estaba estoy esta este esto ser hay muy mas ya cuando como donde porque si tengo tiene puedo puede '.split(' ').reduce(function(o,w){if(w)o[w]=1;return o;},{});
+    var PHR=[[/\b(not|never|didnt|did not|dont|doesnt|wont|wouldnt|hasnt|havent|no)( been| get| be)? (paid|pay|paying)\b/g,' unpaid '],[/\bno (me )?(pagaron|pagan|paga|pago|pagado|pagada|pagados|pagadas)\b/g,' nopagado '],[/\b(pagaron|pagadas|pagados)\b/g,' nopagado '],[/\b(time and a half|ot)\b/g,' overtime '],[/\b(let go|laid off|lost my job)\b/g,' fired '],[/\bhoras extra\b/g,' horas extras ']];
+    var SYN={unpaid:['unpaid','not paid','wage theft'],nopagado:['no pagad','no me pagaron','robo de salario'],
+      fell:['fall','fell','slip','trip'],fall:['fall','fell','slip','trip'],falling:['fall'],fallen:['fall'],slipped:['slip'],tripped:['trip'],
+      hurt:['hurt','injur','accident'],injured:['injur','hurt','accident'],injury:['injur','hurt'],injuries:['injur','hurt'],
+      boss:['boss','employer','supervisor','manager'],manager:['manager','supervisor','boss','employer'],supervisor:['supervisor','boss','employer'],employer:['employer','boss','company'],company:['company','employer'],
+      pay:['pay','paid','wage','salar'],paid:['paid','pay','wage'],paycheck:['paycheck','pay','wage'],wages:['wage'],salary:['salar','wage'],money:['money','wage','pay'],
+      work:['work','job'],job:['job','work'],workplace:['work','job'],worker:['work'],fire:['fired','terminat'],fired:['fired','terminat','let go'],terminated:['terminat','fired'],
+      car:['car','auto','vehicle'],auto:['auto','car'],hit:['hit','struck'],harassed:['harass'],harassing:['harass'],
+      cai:['caid','cai','caer','resbal','tropez'],caida:['caid','caer'],caer:['caid','caer'],resbale:['resbal'],tropece:['tropez','tropiez'],
+      trabajo:['trabaj','obra','empleo'],trabajando:['trabaj','obra'],jefe:['jefe','empleador','supervisor'],patron:['jefe','empleador'],
+      lesionado:['lesion','accidente'],lastimado:['lesion','lastim','accidente'],herido:['lesion','herid','accidente'],
+      despidieron:['despid','despido'],despedido:['despid','despido'],botaron:['despid','despido'],acosa:['acoso'],acosado:['acoso'],acosada:['acoso'],
+      carro:['carro','auto','coche'],crash:['accident','collision','crash'],crashed:['accident','collision'],wreck:['accident','collision'],choque:['accidente','colision','choque'],choco:['accidente','colision'],chocaron:['accidente','colision'],lastime:['lesion','lastim','accidente'],lastimo:['lesion','lastim','accidente'],lesione:['lesion','accidente'],nino:['nino','nina','ninez','infantil','menor'],nina:['nino','nina','ninez','infantil','menor'],kid:['child','kid','minor'],child:['child','kid','minor'],coche:['carro','auto','coche'],pagan:['pag'],paga:['pag'],pago:['pag']};
+    function alts(w){ if(SYN[w]) return SYN[w]; var a=[w];
+      var m=w.match(/^(.{4,}?)(ing|ed|es|s|aron|ados|adas|ado|ada|iendo|ando)$/); if(m) a.push(m[1]); return a; }
     function run(){
-      var words=norm(q.value).split(' ').filter(function(w){return w.length>1;});
+      var t=' '+norm(q.value)+' '; PHR.forEach(function(p){ t=t.replace(p[0],p[1]); });
+      var words=t.split(' ').filter(function(w){return w.length>1 && !STOP[w];});
+      words=words.filter(function(w,i){return words.indexOf(w)===i;});
       if(!words.length){ res.hidden=true; none.hidden=true; st.textContent=''; return; }
       load(function(){
-        var hits=data.map(function(x){ var s=0; for(var i=0;i<words.length;i++){ var w=words[i];
-            if(x.all.indexOf(w)<0) return null; s+= x.t.indexOf(w)>=0 ? 3 : 1; } return {x:x,s:s}; })
-          .filter(Boolean).sort(function(a,b){return b.s-a.s;}).slice(0,8);
+        var best=0, phrase=words.join(' ');
+        var scored=data.map(function(x){ var n=0,s=0; words.forEach(function(w){ var A=alts(w), inT=false, inA=false;
+            for(var j=0;j<A.length;j++){ if(x.t.indexOf(A[j])>=0) inT=true; if(x.all.indexOf(A[j])>=0) inA=true; }
+            if(inA){ n++; s+= inT?3:1; } });
+          if(phrase.length>3 && x.all.indexOf(phrase)>=0) s+=4; if(n>best) best=n; return {x:x,n:n,s:s}; });
+        var need=best, ok=best>0 && best>=Math.ceil(words.length/2);
+        var hits=ok ? scored.filter(function(h){return h.n>=need;}).sort(function(a,b){return (b.n-a.n)||(b.s-a.s);}).slice(0,8) : [];
         res.innerHTML='';
         hits.forEach(function(h){ var a=document.createElement('a'); a.href=h.x.g.u;
           var n=document.createElement('span'); n.className='n'; n.textContent=h.x.g.t;
