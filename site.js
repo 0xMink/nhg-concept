@@ -71,7 +71,7 @@
   if(document.querySelector('header.top.solid')) root.classList.add('solid-hdr');
   function pin(){ var on=window.innerWidth>=900 && window.scrollY>96 && (root.classList.contains('past-hero')||root.classList.contains('no-hero')); root.classList.toggle('pinned',on); }
   window.addEventListener('scroll',pin,{passive:true}); window.addEventListener('resize',pin); new MutationObserver(pin).observe(root,{attributes:true,attributeFilter:['class']});
-  var NAV={"en": [["Personal Injury", "injury.html"], ["Employment Law", "employment.html"], ["Sexual & Physical Abuse", "abuse.html"], ["Know Your Rights", "know-your-rights.html"], ["Case Results", "results.html"], ["About the Firm", "about.html"], ["Our Team", "attorneys.html"], ["Contact", "contact.html"]], "es": [["Lesiones personales", "lesiones-personales.html"], ["Derecho laboral", "empleo.html"], ["Abuso sexual y físico", "abuso.html"], ["Conozca sus derechos", "conozca-sus-derechos.html"], ["Resultados de casos", "resultados.html"], ["Sobre la firma", "sobre-la-firma.html"], ["Nuestro equipo", "nuestro-equipo.html"], ["Contacto", "contacto.html"]]};
+  var NAV={"en": [["Personal Injury", "injury.html", 0], ["Employment Law", "employment.html", 0], ["Sexual & Physical Abuse", "abuse.html", 0], ["Know Your Rights", "know-your-rights.html", 0], ["Case Results", "results.html", 0], ["About the Firm", "about.html", 0], ["Community", "community.html", 1], ["Our Team", "attorneys.html", 0], ["Contact", "contact.html", 0]], "es": [["Lesiones personales", "lesiones-personales.html", 0], ["Derecho laboral", "empleo.html", 0], ["Abuso sexual y físico", "abuso.html", 0], ["Conozca sus derechos", "conozca-sus-derechos.html", 0], ["Resultados de casos", "resultados.html", 0], ["Sobre la firma", "sobre-la-firma.html", 0], ["Comunidad", "comunidad.html", 1], ["Nuestro equipo", "nuestro-equipo.html", 0], ["Contacto", "contacto.html", 0]]};
   var ACT={en:["Call 516-228-5100","Text 516-362-2613"],es:["Llame al 516-228-5100","Texto al 516-362-2613"]};
   function show(l){
     ['page','desk','mob'].forEach(function(k){
@@ -99,7 +99,7 @@
     var sh=document.getElementById('sheet'); if(sh) sh.setAttribute('aria-label',L.menu);
     document.querySelectorAll('.pill[role=group]').forEach(function(p){ p.setAttribute('aria-label',L.lang); });
     document.querySelectorAll('.skip').forEach(function(a){ a.textContent=L.skip; });
-    var nav=document.querySelector('#sheet nav'); if(nav){ nav.innerHTML=''; NAV[l].forEach(function(t){ var a=document.createElement('a'); a.href=t[1]; a.textContent=t[0]; nav.appendChild(a); }); }
+    var nav=document.querySelector('#sheet nav'); if(nav){ nav.innerHTML=''; NAV[l].forEach(function(t){ var a=document.createElement('a'); a.href=t[1]; a.textContent=t[0]; if(t[2]) a.className='sub'; nav.appendChild(a); }); }
     var acts=document.querySelector('#sheet .acts'); if(acts){ acts.innerHTML=''; var c=document.createElement('a'); c.className='btn primary'; c.href='tel:+15162285100'; c.textContent=ACT[l][0]; var t=document.createElement('a'); t.className='btn outline'; t.href='sms:+15163622613'; t.textContent=ACT[l][1]; acts.appendChild(c); acts.appendChild(t); }
   }
   var lastTrigger=null;
